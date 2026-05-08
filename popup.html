@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>笔记</title>
+    <link rel="stylesheet" href="./popup.css" />
+  </head>
+  <body>
+    <main class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div>
+            <h1>笔记</h1>
+            <p>本地 + WebDAV</p>
+          </div>
+          <button id="newPageBtn" class="icon-btn" title="新建页面">＋</button>
+        </div>
+        <div id="pageList" class="page-list"></div>
+        <section class="tools">
+          <button id="exportBtn">导出 JSON</button>
+          <label class="import-label">
+            导入 JSON
+            <input id="importInput" type="file" accept="application/json,.json" />
+          </label>
+        </section>
+      </aside>
+      <section class="editor">
+        <div class="editor-top">
+          <input id="pageTitle" class="title-input" placeholder="页面标题" />
+          <button id="deletePageBtn" class="danger">删除</button>
+        </div>
+        <textarea id="noteContent" placeholder="在这里输入内容，会自动保存到本地……"></textarea>
+        <section class="webdav">
+          <details>
+            <summary>WebDAV 备份 / 恢复，例如坚果云</summary>
+            <div class="form">
+              <label>
+                WebDAV 地址
+                <input id="webdavUrl" placeholder="https://dav.jianguoyun.com/dav/" />
+              </label>
+              <label>
+                用户名
+                <input id="webdavUsername" placeholder="坚果云账号邮箱" />
+              </label>
+              <label>
+                应用密码 / 授权密码
+                <input id="webdavPassword" type="password" placeholder="不是登录密码，是应用授权密码" />
+              </label>
+              <label>
+                备份文件名
+                <input id="webdavFilename" placeholder="chrome-notes-backup.json" />
+              </label>
+              <div class="webdav-actions">
+                <button id="saveWebdavConfigBtn">保存配置</button>
+                <button id="backupBtn">备份到 WebDAV</button>
+                <button id="restoreBtn">从 WebDAV 恢复</button>
+              </div>
+            </div>
+          </details>
+        </section>
+        <section class="auto-backup">
+          <details>
+            <summary>自动备份设置</summary>
+            <div class="form">
+              <label class="checkbox-label">
+                <input id="autoBackupEnabled" type="checkbox" />
+                启用每天自动备份
+              </label>
+              <label>
+                备份间隔（小时）
+                <input id="autoBackupInterval" type="number" min="1" max="168" value="24" />
+              </label>
+              <div id="lastBackupTime" class="last-backup-time">尚未备份</div>
+            </div>
+          </details>
+        </section>
+        <div id="status" class="status">已准备</div>
+      </section>
+    </main>
+    <script src="./popup.js"></script>
+  </body>
+</html>
