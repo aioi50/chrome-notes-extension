@@ -8,7 +8,7 @@ Chrome Manifest V3 扩展，用于本地笔记管理和 WebDAV 备份（支持�
 manifest.json   - Chrome 扩展配置（权限、入口点）
 popup.html      - 主界面 HTML 结构
 popup.css       - 样式（760x560 固定尺寸）
-popup.js        - 全部业务逻辑（370 行）
+popup.js        - 全部业务逻辑（含图片粘贴/压缩/预览）
 background.js   - 后台服务工作者（处理定时任务）
 ```
 
@@ -36,11 +36,25 @@ background.js   - 后台服务工作者（处理定时任务）
 {
   version: 1,
   currentPageId: "uuid",
-  pages: [{ id, title, content, createdAt, updatedAt }],
+  pages: [{
+    id, title,
+    content,          // 正文；contentFormat 为 html 时是 HTML，为 text 时是旧版纯文本
+    contentFormat,    // "html" | "text"（旧数据无该字段，按 text 处理）
+    images: [{ id, name, type, dataUrl, bytes, createdAt }],
+    createdAt, updatedAt
+  }],
   webdav: { url, username, password, filename },
   autoBackup: { enabled, intervalHours, lastBackupTime }
 }
 ```
+
+### 图片存储机制（重要）
+- 编辑器是 `contenteditable` 的 `#noteContent`，不是 textarea
+- 正文里的图片只写 `<img data-img-id="...">` 占位，**不写 `src`**
+- 图片 Base64 单独存放在 `page.images[].dataUrl`，渲染时由 `hydrateImages()` 回填 `src`
+- 保存时 `serializeEditor()` 会克隆 DOM 并移除 `src`，避免 Base64 重复写入正文导致存储体积翻倍
+- 图片压缩参数在 `popup.js` 顶部：`MAX_IMAGE_EDGE` / `IMAGE_QUALITY` / `MAX_IMAGE_BYTES`
+- 粘贴、拖拽、网页图片抓取分别走 `insertImagesFromFiles()` / drop 事件 / `insertImagesFromHtml()`
 
 ### WebDAV 实现
 - 使用原生 `fetch` API
@@ -58,9 +72,10 @@ background.js   - 后台服务工作者（处理定时任务）
 
 ### 权限要求
 - `storage` - 本地存储
+- `unlimitedStorage` - 解除 10MB 存储上限（图片占用较大）
 - `downloads` - JSON 导出
 - `alarms` - 定时任务
-- `<all_urls>` - WebDAV 请求
+- `<all_urls>` - WebDAV 请求，以及抓取粘贴内容中的网页图片
 
 ### 代码风格
 - 纯函数式，无类/OOP
@@ -70,6 +85,7 @@ background.js   - 后台服务工作者（处理定时任务）
 ### 常见修改点
 - **UI 调整**：修改 `popup.css`（固定尺寸 760x560）
 - **功能逻辑**：修改 `popup.js` 中的对应函数
+- **图片处理**：调整 `popup.js` 顶部的压缩参数，或修改 `compressImage()`
 - **自动备份**：修改 `background.js` 中的定时任务逻辑
 - **新增权限**：更新 `manifest.json` 的 `permissions` 数组
 

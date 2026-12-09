@@ -12,7 +12,8 @@ body {
 }
 button,
 input,
-textarea {
+textarea,
+.note-editor {
   font: inherit;
 }
 button {
@@ -146,7 +147,7 @@ button:active {
   font-weight: 800;
 }
 .title-input:focus,
-textarea:focus,
+.note-editor:focus,
 .form input:focus {
   border-color: #2f6f5e;
   box-shadow: 0 0 0 3px rgba(47, 111, 94, 0.15);
@@ -154,9 +155,10 @@ textarea:focus,
 .danger {
   background: #a43d32;
 }
-textarea {
+.note-editor {
   flex: 1;
-  resize: none;
+  min-height: 120px;
+  overflow-y: auto;
   border: 1px solid #d7cbb8;
   border-radius: 16px;
   background: #fffdf8;
@@ -164,6 +166,41 @@ textarea {
   padding: 14px;
   outline: none;
   line-height: 1.65;
+  word-break: break-word;
+  white-space: pre-wrap;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.note-editor:empty::before {
+  content: attr(data-placeholder);
+  color: #a49886;
+  pointer-events: none;
+}
+.note-editor.is-dragover {
+  border-color: #2f6f5e;
+  border-style: dashed;
+  background: #f1f7f3;
+}
+.note-editor .note-image,
+.note-editor img[data-img-id] {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 10px 0;
+  border-radius: 10px;
+  border: 1px solid #e4dccd;
+  cursor: zoom-in;
+  box-shadow: 0 6px 16px rgba(70, 54, 30, 0.08);
+}
+.note-editor .note-image:hover,
+.note-editor img[data-img-id]:hover {
+  border-color: #2f6f5e;
+}
+.editor-hint {
+  color: #7d7264;
+  font-size: 11px;
+  min-height: 16px;
 }
 .webdav {
   border: 1px solid #ded6c8;
@@ -219,4 +256,33 @@ summary {
   color: #807466;
   font-size: 11px;
   font-style: italic;
+}
+
+/* ---------- 图片预览浮层 ---------- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(24, 19, 14, 0.82);
+  backdrop-filter: blur(2px);
+}
+.lightbox.hidden {
+  display: none;
+}
+.lightbox img {
+  max-width: 100%;
+  max-height: calc(100% - 64px);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+}
+.lightbox-bar {
+  position: absolute;
+  bottom: 18px;
+  display: flex;
+  gap: 10px;
 }

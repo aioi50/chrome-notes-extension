@@ -1,13 +1,13 @@
 {
   "manifest_version": 3,
   "name": "本地笔记 + WebDAV 备份",
-  "version": "1.1.0",
-  "description": "点击扩展图标打开笔记窗口，支持多页面、本地保存、JSON 导入导出、WebDAV/坚果云备份与恢复。",
+  "version": "1.2.0",
+  "description": "点击扩展图标打开笔记窗口，支持多页面、粘贴/拖入图片、本地保存、JSON 导入导出、WebDAV/坚果云备份与恢复。",
   "action": {
     "default_title": "打开笔记",
     "default_popup": "popup.html"
   },
-  "permissions": ["storage", "downloads", "alarms"],
+  "permissions": ["storage", "unlimitedStorage", "downloads", "alarms"],
   "host_permissions": ["<all_urls>"],
   "background": {
     "service_worker": "background.js"
